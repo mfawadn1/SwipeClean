@@ -15,6 +15,9 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } // real phones only
     }
     buildTypes {
+        debug {
+            isDebuggable = false // stops a computer with USB debugging from reading app data
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
