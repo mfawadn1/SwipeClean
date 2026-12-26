@@ -11,6 +11,17 @@ object Logic {
         else -> "$bytes B"
     }
 
+    /**
+     * New pan offset for one axis while zooming, so the point between the fingers stays under them.
+     * [focus] is measured from the centre of the view; [move] is how far the fingers travelled.
+     */
+    fun zoomPan(pan: Float, focus: Float, move: Float, oldScale: Float, newScale: Float, size: Float): Float {
+        val previous = focus - move
+        val next = focus - (previous - pan) * (newScale / oldScale)
+        val limit = size * (newScale - 1f) / 2f
+        return next.coerceIn(-limit, limit)
+    }
+
     /** Difference hash of a 9x8 grayscale image (72 values, row by row). */
     fun dHash(luma: IntArray): Long {
         require(luma.size == 72)

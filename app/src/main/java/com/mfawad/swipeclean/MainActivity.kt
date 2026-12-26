@@ -3,8 +3,11 @@ package com.mfawad.swipeclean
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -31,6 +34,8 @@ class MainActivity : Activity() {
     private lateinit var filterButton: Button
     private lateinit var sortButton: Button
     private lateinit var binButton: Button
+    private lateinit var soundButton: Button
+    private lateinit var shareBar: LinearLayout
 
     private var all: List<Item> = emptyList()
     private val queue = ArrayList<Item>()
@@ -47,7 +52,17 @@ class MainActivity : Activity() {
         stats = text("", 13f, Ui.MUTED)
         filterButton = button("All ▾") { chooseFilter() }
         sortButton = button("Random ▾") { chooseSort() }
-        card = SwipeCard(this) { decide(it) }
+        volumeControlStream = AudioManager.STREAM_MUSIC // volume keys change video sound
+        soundButton = button("🔇 Sound off") { card.toggleSound() }
+        card = SwipeCard(this, onSwipe = { decide(it) }, onSoundChanged = { muted ->
+            soundButton.text = if (muted) "🔇 Sound off" else "🔊 Sound on"
+        })
+        shareBar = LinearLayout(this).apply {
+            val space = LinearLayout.LayoutParams(-2, dp(40)).apply { marginStart = dp(6) }
+            addView(soundButton, space)
+            addView(button("WhatsApp", Ui.GREEN) { share("com.whatsapp") }, LinearLayout.LayoutParams(space))
+            addView(button("Share", Ui.BLUE) { share(null) }, LinearLayout.LayoutParams(space))
+        }
         message = text("Loading…", 16f, Ui.MUTED).apply {
             gravity = Gravity.CENTER
             setPadding(dp(24), 0, dp(24), 0)
@@ -64,6 +79,9 @@ class MainActivity : Activity() {
             clipChildren = false
             addView(message, FrameLayout.LayoutParams(-1, -1))
             addView(card, FrameLayout.LayoutParams(-1, -1).apply { setMargins(dp(4), dp(6), dp(4), dp(6)) })
+            addView(shareBar, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
+                setMargins(0, dp(14), dp(12), 0)
+            })
         }
         root.clipChildren = false
         root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -117,6 +135,7 @@ class MainActivity : Activity() {
 
     private fun showNoAccess() {
         card.show(null)
+        shareBar.visibility = View.GONE
         message.text = "Allow access to photos and videos.\n\nTap here to open settings."
         message.setOnClickListener {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
@@ -163,7 +182,10 @@ class MainActivity : Activity() {
     }
 
     private fun next() {
-        card.show(queue.firstOrNull())
+        val current = queue.firstOrNull()
+        card.show(current)
+        shareBar.visibility = if (current == null) View.GONE else View.VISIBLE
+        soundButton.visibility = if (current?.isVideo == true) View.VISIBLE else View.GONE
         message.setOnClickListener(null)
         message.text = if (queue.isEmpty()) "All done for \"$filter\" 🎉\nCheck the bin below." else ""
         updateStats()
@@ -178,6 +200,27 @@ class MainActivity : Activity() {
         val favourites = store.get(Store.FAVOURITE).size
         binButton.text = "Review bin: ${bin.size} items, ${Logic.formatSize(bytes)}" +
             if (favourites > 0) "  •  ★ $favourites" else ""
+    }
+
+    /** Sends the current item to one app, or opens Android's share sheet when [target] is null. */
+    private fun share(target: String?) {
+        val item = queue.firstOrNull() ?: return
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = if (item.isVideo) "video/*" else "image/*"
+            putExtra(Intent.EXTRA_STREAM, item.uri)
+            clipData = ClipData.newRawUri(item.name, item.uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(send, "Share with")
+        if (target == null) {
+            startActivity(chooser)
+            return
+        }
+        try {
+            startActivity(Intent(send).setPackage(target))
+        } catch (e: ActivityNotFoundException) {
+            startActivity(chooser) // WhatsApp is not installed
+        }
     }
 
     private fun setFor(action: Action) = when (action) {

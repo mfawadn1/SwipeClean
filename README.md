@@ -7,12 +7,14 @@ Clean up your phone gallery one swipe at a time. Native Android (Kotlin), no thi
 | Swipe left | Put in the bin |
 | Swipe right | Keep |
 | Swipe up | Keep and mark as favourite |
-| Tap a video | Sound on / off |
+| Tap a video, or the sound button | Sound on / off |
+| Pinch, or double tap a photo | Zoom (up to 5x), drag to move around |
 
 ## Features
 - Photos and videos shown in random order (or largest, newest, oldest first)
 - Filters: photos, videos, screenshots, WhatsApp, month
 - Undo
+- Share to WhatsApp or any other app
 - Bin review before anything is removed, with "move to trash" or "delete forever"
 - Storage freed counter
 - Duplicate finder: identical files (SHA-256) and similar photos (difference hash)
