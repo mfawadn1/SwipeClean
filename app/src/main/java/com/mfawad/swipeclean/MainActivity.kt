@@ -70,9 +70,11 @@ class MainActivity : Activity() {
         binButton = button("Review bin", Ui.BLUE) { startActivity(Intent(this, BinActivity::class.java)) }
 
         val root = screen()
-        root.addView(row(text("SwipeClean", 22f), button("Duplicates") {
-            startActivity(Intent(this, DuplicatesActivity::class.java))
-        }))
+        root.addView(row(
+            text("SwipeClean", 20f),
+            button("Smart piles") { startActivity(Intent(this, SmartActivity::class.java)) },
+            button("Duplicates") { startActivity(Intent(this, DuplicatesActivity::class.java)) },
+        ))
         root.addView(stats.apply { gravity = Gravity.CENTER })
         root.addView(row(filterButton, sortButton))
         val stage = FrameLayout(this).apply {

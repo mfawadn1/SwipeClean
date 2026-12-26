@@ -1,6 +1,6 @@
 # SwipeClean
 
-Clean up your phone gallery one swipe at a time. Native Android (Kotlin), no third-party UI libraries, no internet permission.
+Clean up your phone gallery one swipe at a time. Native Android (Kotlin), no third-party UI libraries, no internet permission. Photo analysis runs on the phone.
 
 | Gesture | Action |
 |---|---|
@@ -17,6 +17,7 @@ Clean up your phone gallery one swipe at a time. Native Android (Kotlin), no thi
 - Share to WhatsApp or any other app
 - Bin review before anything is removed, with "move to trash" or "delete forever"
 - Storage freed counter
+- Smart piles (on-device ML Kit): documents and receipts, blurry photos, food, animals, vehicles, scenery
 - Duplicate finder: identical files (SHA-256) and similar photos (difference hash)
 
 ## Requirements

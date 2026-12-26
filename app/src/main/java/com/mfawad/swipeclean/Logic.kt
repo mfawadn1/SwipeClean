@@ -22,6 +22,47 @@ object Logic {
         return next.coerceIn(-limit, limit)
     }
 
+    /** Smart pile categories. Each is one bit, so a photo can be in several. */
+    enum class Pile(val title: String, val labels: Set<String> = emptySet()) {
+        DOCUMENT("📄 Documents and receipts"),
+        BLURRY("🌫 Blurry photos"),
+        FOOD("🍔 Food", setOf("Food", "Fast food", "Cuisine", "Fruit", "Vegetable", "Cake", "Bread", "Pizza", "Juice")),
+        ANIMAL("🐾 Pets and animals", setOf("Pet", "Dog", "Cat", "Bird", "Horse", "Insect", "Butterfly")),
+        VEHICLE("🚗 Vehicles", setOf("Car", "Vehicle", "Motorcycle", "Bicycle", "Bus", "Airplane", "Boat")),
+        SCENERY("🌄 Scenery and plants", setOf("Sky", "Mountain", "Beach", "Sunset", "Forest", "Garden", "Flower", "Plant", "Lake", "River"));
+
+        val bit: Int get() = 1 shl ordinal
+    }
+
+    const val DOCUMENT_CHARS = 120
+    const val BLUR_LIMIT = 60.0
+
+    fun classify(textChars: Int, labels: Collection<String>, sharpness: Double): Int {
+        var mask = 0
+        if (textChars >= DOCUMENT_CHARS) mask = mask or Pile.DOCUMENT.bit
+        if (sharpness < BLUR_LIMIT) mask = mask or Pile.BLURRY.bit
+        for (pile in Pile.values()) if (labels.any { it in pile.labels }) mask = mask or pile.bit
+        return mask
+    }
+
+    /** Variance of the Laplacian: sharp photos have strong edges, so a low value means blur. */
+    fun sharpness(luma: IntArray, width: Int, height: Int): Double {
+        require(luma.size == width * height)
+        var sum = 0.0
+        var squares = 0.0
+        var count = 0
+        for (y in 1 until height - 1) for (x in 1 until width - 1) {
+            val i = y * width + x
+            val v = (4 * luma[i] - luma[i - 1] - luma[i + 1] - luma[i - width] - luma[i + width]).toDouble()
+            sum += v
+            squares += v * v
+            count++
+        }
+        if (count == 0) return 0.0
+        val mean = sum / count
+        return squares / count - mean * mean
+    }
+
     /** Difference hash of a 9x8 grayscale image (72 values, row by row). */
     fun dHash(luma: IntArray): Long {
         require(luma.size == 72)

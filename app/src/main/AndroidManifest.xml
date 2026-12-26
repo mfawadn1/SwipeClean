@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
+    <!-- ML Kit asks for internet to send usage statistics. Its models are bundled, so remove it. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 
     <application
         android:allowBackup="false"
@@ -19,5 +23,6 @@
         </activity>
         <activity android:name=".BinActivity" android:screenOrientation="portrait" />
         <activity android:name=".DuplicatesActivity" android:screenOrientation="portrait" />
+        <activity android:name=".SmartActivity" android:screenOrientation="portrait" />
     </application>
 </manifest>
