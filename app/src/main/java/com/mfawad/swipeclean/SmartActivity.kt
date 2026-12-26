@@ -118,7 +118,7 @@ class SmartActivity : Activity() {
         val cache = getSharedPreferences("tags", Context.MODE_PRIVATE)
         fun key(item: Item) = "${item.id}:${item.size}" // an edited file is analysed again
         found.forEach { if (cache.contains(key(it))) tags[it.id] = cache.getInt(key(it), 0) }
-        val pending = found.filter { it.id !in tags }
+        val pending = found.filter { !tags.containsKey(it.id) }
         runOnUiThread { photos = found; showPiles() }
 
         var failed = 0
